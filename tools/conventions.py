@@ -559,12 +559,36 @@ class Fetched:
         self._dir.cleanup()
 
 
+# A directory holding a CACHEDIR.TAG that starts with this signature is a cache, by the Cache
+# Directory Tagging Specification (https://bford.info/cachedir/). ruff, pytest and mypy all write
+# one. A tool run inside the projection can leave such a cache there. ruff does so whenever a
+# consumer's ruff.toml extends python/ruff.toml, because ruff then treats that directory as its own
+# project. A cache is not projected content, so check B skips it and names it.
+CACHEDIR_SIGNATURE = b"Signature: 8a477f597d28d172789f06886806bc55"
+
+
+def cache_dirs(base: Path) -> list[Path]:
+    """The directories under `base` tagged as caches, outermost only."""
+    found: list[Path] = []
+    if base.is_dir():
+        for tag in sorted(base.rglob("CACHEDIR.TAG")):
+            if not tag.is_file():
+                continue
+            with tag.open("rb") as handle:
+                if handle.read(len(CACHEDIR_SIGNATURE)) != CACHEDIR_SIGNATURE:
+                    continue
+            if not any(parent in tag.parents for parent in found):
+                found.append(tag.parent)
+    return found
+
+
 def projected_on_disk(consumer: Consumer) -> dict[str, bytes]:
     base = consumer.baseline_dir
+    caches = cache_dirs(base)
     out: dict[str, bytes] = {}
     if base.is_dir():
         for path in sorted(base.rglob("*")):
-            if path.is_file():
+            if path.is_file() and not any(cache in path.parents for cache in caches):
                 out[path.relative_to(base).as_posix()] = path.read_bytes()
     return out
 
@@ -582,6 +606,11 @@ def check_pin(consumer: Consumer, report: Report, url: str) -> None:
             return
         expected = fetched.files(consumer.revision)
         actual = projected_on_disk(consumer)
+        for cache in cache_dirs(consumer.baseline_dir):
+            name = cache.relative_to(consumer.baseline_dir).as_posix()
+            report.note(
+                "B", f"skipped {BASELINE_DIR}/{name}: a tagged cache directory, not projected"
+            )
         for name in sorted(expected.keys() - actual.keys()):
             report.fail("B", f"{BASELINE_DIR}/{name} is missing from the projection")
         for name in sorted(actual.keys() - expected.keys()):
