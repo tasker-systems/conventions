@@ -157,6 +157,20 @@ class CheckB(Base):
         self.f.write(".conventions/baseline/doctrine/extra.md", "x\n")
         self.assert_fails(self.f.check(), "extra.md is not in the baseline at the pin")
 
+    def test_tagged_cache_in_projection_is_skipped_and_named(self) -> None:
+        # What `ruff check .` leaves when a consumer's ruff.toml extends python/ruff.toml.
+        cache = ".conventions/baseline/python/.ruff_cache"
+        self.f.write(f"{cache}/CACHEDIR.TAG", "Signature: 8a477f597d28d172789f06886806bc55\n")
+        self.f.write(f"{cache}/0.17.6/123456", "cache entry\n")
+        result = self.f.check()
+        self.assert_passes(result)
+        self.assertIn("skipped .conventions/baseline/python/.ruff_cache", result.stdout)
+
+    def test_cachedir_tag_without_the_signature_does_not_hide_files(self) -> None:
+        self.f.write(".conventions/baseline/doctrine/hidden/CACHEDIR.TAG", "not a cache\n")
+        self.f.write(".conventions/baseline/doctrine/hidden/extra.md", "x\n")
+        self.assert_fails(self.f.check(), "hidden/extra.md is not in the baseline at the pin")
+
     def test_missing_file_in_projection_fails(self) -> None:
         (self.f.consumer / ".conventions/baseline/doctrine/tenets.md").unlink()
         self.assert_fails(self.f.check(), "tenets.md is missing from the projection")
