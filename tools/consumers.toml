@@ -1,8 +1,9 @@
 # The registered consumers (README.md), in the register's column order. `tools/register.py` reads
 # each one's `.conventions/status.toml` at `branch` to generate its column in doctrine/rules.md.
 #
-# A private consumer is read with the CONSUMERS_READ_TOKEN secret, which only the scheduled
-# register job holds. Without it, its column is named unread rather than guessed.
+# A private consumer (`private = true`) never has a column: the register is public, so its
+# statuses are not read into it. With the CONSUMERS_READ_TOKEN secret, which only the scheduled
+# register job holds, its pin is read for the lag in that job's run summary, and nothing else.
 
 [[consumer]]
 name = "temper"

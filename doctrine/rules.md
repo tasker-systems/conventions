@@ -29,9 +29,9 @@ only; its templates and example apps are user-owned.
 | tasker-core | generated | `tasker-systems/tasker-core` `main`: `.conventions/status.toml` |
 | temper-contrib | generated | `tasker-systems/temper-contrib` `main`: `.conventions/status.toml` |
 | tasker-contrib | not adopted | every rule is unexamined there |
-| storyteller | unread | private; CONSUMERS_READ_TOKEN was not provided |
+| storyteller | private | its statuses are not published in this public register |
 | duet | generated | `tasker-systems/duet` `main`: `.conventions/status.toml` |
-| topos | unread | private; CONSUMERS_READ_TOKEN was not provided |
+| topos | private | its statuses are not published in this public register |
 
 <!-- consumers:end -->
 
