@@ -39,3 +39,4 @@ branch = "main"
 name = "topos"
 repo = "tasker-systems/topos"
 branch = "main"
+private = true
