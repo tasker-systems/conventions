@@ -137,19 +137,20 @@ class Register(unittest.TestCase):
         self.assertNotIn("tasker-contrib", header)
 
     def test_a_private_consumer_is_never_published_even_when_readable(self) -> None:
-        # topos is registered private; give it a readable status.toml, as a token would.
-        self.consumer("topos", STATUS.replace("partial: audit runs", "private-only text"))
+        # storyteller is registered private; give it a readable status.toml, as a token would.
+        (self.source / "storyteller" / "UNREADABLE").unlink()
+        self.consumer("storyteller", STATUS.replace("partial: audit runs", "private-only text"))
         self.run_tool("generate")
         text = self.rules()
         self.assertNotIn("private-only text", text)
-        self.assertIn("| topos | private |", text)
+        self.assertIn("| storyteller | private |", text)
         header = next(x for x in text.splitlines() if x.startswith("| Id | Rule |"))
-        self.assertNotIn("topos", header)
+        self.assertNotIn("storyteller", header)
         # The register is the same whether or not the private consumer could be read.
-        shutil.rmtree(self.source / "topos")
+        shutil.rmtree(self.source / "storyteller")
         self.assertEqual(self.run_tool("check").returncode, 0)
-        (self.source / "topos").mkdir()
-        (self.source / "topos" / "UNREADABLE").write_text("")
+        (self.source / "storyteller").mkdir()
+        (self.source / "storyteller" / "UNREADABLE").write_text("")
         self.assertEqual(self.run_tool("check").returncode, 0)
 
     def test_hand_taken_columns_are_kept_until_their_consumer_adopts(self) -> None:
