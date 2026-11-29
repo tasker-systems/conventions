@@ -34,7 +34,7 @@ doctrine/        the stance, in prose — why each rule exists
   tenets.md        the short list everything else follows from
   rules.md         the rule register: id, statement, enforcement per repo
   rust.md          lints, formatting, API shape, unsafe, errors, panics, toolchain
-  python.md        ruff, mypy, errors, logging, generated code
+  python.md        ruff, mypy or basedpyright, errors, logging, generated code
   typescript.md    Biome, tsconfig, types, suppressions, generated code
   shell.md         bash, strict mode, ShellCheck, portability
   docs.md          Markdown shape and links

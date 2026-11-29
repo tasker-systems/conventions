@@ -5,8 +5,8 @@ read 2026-10-23. CC-BY 3.0, © Google; restated, not copied. Ledger format:
 [`../README.md`](../README.md).
 
 Much of the guide is configuration for Google's own tools (pylint with `g-*` checks, yapf/pyink,
-pytype, absl, BUILD files). Our equivalents are ruff, `ruff format` and mypy. Wherever a ruff rule
-code holds the same line, it is named.
+pytype, absl, BUILD files). Our equivalents are ruff, `ruff format` and mypy or basedpyright.
+Wherever a ruff rule code holds the same line, it is named.
 
 | Guide section | Verdict | Our rule | Note |
 |---|---|---|---|
@@ -25,7 +25,7 @@ code holds the same line, it is named.
 | 2.18 Threading | adapt | — | Belongs with CONC-BOUND-*; Python queue bounds not yet inventoried (stated silence) |
 | 2.19 Power features (metaclasses, `getattr` tricks) | reject | — | tasker-py's FFI loader and handler registry use `importlib`/`getattr` legitimately; review judges it |
 | 2.20 `from __future__` imports | reject | — | Neither required nor banned; PEP 649/749 changes the picture |
-| 2.21 / 3.19 Type annotations; pytype | adapt | PY-TYPE-1, PY-TYPE-2 | `mypy --strict` in place of pytype, for published packages; stub verification added, which Google does not need |
+| 2.21 / 3.19 Type annotations; pytype | adapt | PY-TYPE-1, PY-TYPE-2 | `mypy --strict` or basedpyright (`recommended` or stricter) in place of pytype, for published packages; stub verification added, which Google does not need |
 | 3.1 Semicolons; 3.14 statements | adopt | PY-LINT-2 | `E701`–`E703` |
 | 3.2 Line length 80 | reject | — | 100, owned by `ruff format` |
 | 3.3–3.6 Parentheses, indentation, blank lines, whitespace | covered | PY-LINT-1 | `ruff format --check` |
