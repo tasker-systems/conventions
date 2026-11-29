@@ -17,8 +17,12 @@ A consumer's column is:
   - generated, when its status.toml can be read (an unlisted rule reads `unexamined`);
   - hand-taken, kept as written, when it has not adopted but rules.md already holds a column for it
     (none today: temper and tasker-core held one until they adopted);
-  - absent, when it has not adopted and has no column, or cannot be read: a private consumer
-    without CONSUMERS_READ_TOKEN. The consumers block above the tables names which and why.
+  - absent, when it has not adopted and has no column;
+  - absent, always, when the consumer is private. This register is public, so a private
+    consumer's statuses are never read into it, with or without CONSUMERS_READ_TOKEN. The token
+    only lets the scheduled job read a private consumer's pin, for the lag in its run summary; the
+    consumers block reads the same either way, so `check` never depends on who holds the token.
+  The consumers block above the tables names each consumer and why its column is or is not shown.
 
 NOT CHECKED:
   - that a consumer's status is true of its gates: that is the consumer's own check D and its
@@ -50,6 +54,7 @@ BLOCK_BEGIN = "<!-- consumers:begin -->"
 BLOCK_END = "<!-- consumers:end -->"
 TOKEN_ENV = "CONSUMERS_READ_TOKEN"
 UNREAD = object()
+PRIVATE_DETAIL = "its statuses are not published in this public register"
 
 
 @dataclass
@@ -63,7 +68,7 @@ class Registered:
 @dataclass
 class Column:
     name: str
-    source: str  # "generated", "hand-taken", "not adopted", "unread"
+    source: str  # "generated", "hand-taken", "not adopted", "private"
     detail: str
     cells: dict[str, str]
     pin: str | None = None
@@ -110,7 +115,7 @@ def fetch_remote(consumer: Registered, path: str) -> bytes | object | None:
 
 def fetch_local(source: Path, consumer: Registered, path: str) -> bytes | object | None:
     """The same reads from a directory, for tests: <source>/<name>/<path>; a file named UNREADABLE
-    in <source>/<name> stands in for a private consumer without a token."""
+    in <source>/<name> stands in for a consumer that cannot be read."""
     base = source / consumer.name
     if (base / "UNREADABLE").is_file():
         return UNREAD
@@ -123,12 +128,25 @@ def read_columns(
 ) -> list[Column]:
     columns: list[Column] = []
     for consumer in registered:
-        status = fetch(consumer, ".conventions/status.toml")
-        if status is UNREAD:
+        if consumer.private:
+            # Never its status.toml: whatever it says would be written into a public file.
+            config = fetch(consumer, ".conventions/consumer.toml")
+            pin = None
+            if isinstance(config, bytes):
+                pin = tomllib.loads(config.decode("utf-8")).get("revision")
             columns.append(
-                Column(consumer.name, "unread", f"private; {TOKEN_ENV} was not provided", {})
+                Column(
+                    consumer.name,
+                    "private",
+                    PRIVATE_DETAIL,
+                    {},
+                    pin if isinstance(pin, str) else None,
+                )
             )
             continue
+        status = fetch(consumer, ".conventions/status.toml")
+        if status is UNREAD:
+            raise SystemExit(f"{consumer.name}: cannot be read, and it is not registered private")
         if status is None:
             if consumer.name in hand:
                 columns.append(
@@ -269,7 +287,11 @@ def lag(pin: str | None) -> str:
 
 def summarise(columns: list[Column], problems: list[str]) -> None:
     lines = [f"- {c.name}: {c.source} ({c.detail})" for c in columns]
-    lines += [f"- {c.name}: {lag(c.pin)}" for c in columns if c.source == "generated"]
+    lines += [
+        f"- {c.name}: {lag(c.pin)}"
+        for c in columns
+        if c.source == "generated" or (c.source == "private" and c.pin)
+    ]
     lines += [f"- **disagrees** {p}" for p in problems]
     for line in lines:
         print(line)

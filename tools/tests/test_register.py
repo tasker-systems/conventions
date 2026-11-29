@@ -124,16 +124,33 @@ class Register(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("tasker-contrib CI-2: no cell here", result.stdout)
 
-    def test_unread_and_unadopted_consumers_are_named_not_guessed(self) -> None:
+    def test_private_and_unadopted_consumers_are_named_not_guessed(self) -> None:
         self.run_tool("generate")
         text = self.rules()
         self.assertIn(
-            "| storyteller | unread | private; CONSUMERS_READ_TOKEN was not provided |", text
+            "| storyteller | private | its statuses are not published in this public register |",
+            text,
         )
         self.assertIn("| tasker-contrib | not adopted | every rule is unexamined there |", text)
         header = next(x for x in text.splitlines() if x.startswith("| Id | Rule |"))
         self.assertNotIn("storyteller", header)
         self.assertNotIn("tasker-contrib", header)
+
+    def test_a_private_consumer_is_never_published_even_when_readable(self) -> None:
+        # topos is registered private; give it a readable status.toml, as a token would.
+        self.consumer("topos", STATUS.replace("partial: audit runs", "private-only text"))
+        self.run_tool("generate")
+        text = self.rules()
+        self.assertNotIn("private-only text", text)
+        self.assertIn("| topos | private |", text)
+        header = next(x for x in text.splitlines() if x.startswith("| Id | Rule |"))
+        self.assertNotIn("topos", header)
+        # The register is the same whether or not the private consumer could be read.
+        shutil.rmtree(self.source / "topos")
+        self.assertEqual(self.run_tool("check").returncode, 0)
+        (self.source / "topos").mkdir()
+        (self.source / "topos" / "UNREADABLE").write_text("")
+        self.assertEqual(self.run_tool("check").returncode, 0)
 
     def test_hand_taken_columns_are_kept_until_their_consumer_adopts(self) -> None:
         before = self.row("RUST-FMT-1").split(" | ")[2]

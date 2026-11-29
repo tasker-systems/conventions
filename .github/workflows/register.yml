@@ -5,10 +5,11 @@
 # in a reviewed PR. The run also lists each consumer's pin and lag in its summary.
 #
 # Schedule and manual dispatch only, never pull requests: the job holds CONSUMERS_READ_TOKEN (read
-# access to private consumers' contents), and no fork's code may run beside it. Without the secret,
-# private consumers are named unread rather than guessed. It only reads: the token is never
-# written to, and the job opens no PR (a PR opened with GITHUB_TOKEN would not trigger the CI its
-# required check needs).
+# access to private consumers' contents), and no fork's code may run beside it. A private
+# consumer's statuses are never read into the public register; the token only reads its pin, for
+# the lag in this run's summary, and the run passes or fails the same without it. It only reads:
+# the token is never written to, and the job opens no PR (a PR opened with GITHUB_TOKEN would not
+# trigger the CI its required check needs).
 
 name: Register
 
