@@ -694,7 +694,7 @@ class Witness(Base):
 
     def except_ruff_target_version(self) -> None:
         """The consumer departs from ruff.toml's first canonical key, with a reasoned exception
-        (topos#7: the floor raised to py312)."""
+        (a consumer whose floor is py312)."""
         self.f.write(
             "ruff.toml",
             'extend = ".conventions/baseline/python/ruff.toml"\ntarget-version = "py312"\n',

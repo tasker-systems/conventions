@@ -31,7 +31,6 @@ only; its templates and example apps are user-owned.
 | tasker-contrib | not adopted | every rule is unexamined there |
 | storyteller | private | its statuses are not published in this public register |
 | duet | generated | `tasker-systems/duet` `main`: `.conventions/status.toml` |
-| topos | private | its statuses are not published in this public register |
 
 <!-- consumers:end -->
 
